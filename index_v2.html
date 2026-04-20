@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Technical Assessment - 50 Questions</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #3b82f6;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #334155;
+            --success: #22c55e;
+        }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            line-height: 1.6;
+        }
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .quiz-card {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .q-meta {
+            font-weight: bold;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .question-text {
+            font-size: 1.25rem;
+            margin-bottom: 25px;
+            color: var(--primary);
+        }
+        pre {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+        }
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            background: white;
+            font-size: 1rem;
+        }
+        .option-btn:hover {
+            border-color: var(--accent);
+            background: #eff6ff;
+        }
+        .option-btn.selected {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+        }
+        .footer-nav {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-outline { background: transparent; border: 1px solid #cbd5e1; color: #64748b; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        #results-screen { display: none; text-align: center; padding: 60px 20px; }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 20px auto;
+            color: var(--primary);
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div style="font-size: 1.2rem; font-weight: 700;">Full-Stack Exam v2.0</div>
+    <div id="timer" style="font-family: monospace; font-size: 1.3rem;">20:00</div>
+</div>
+
+<div class="container" id="quiz-container">
+    <div class="quiz-card">
+        <div id="question-box">
+            <!-- Dynamic Content -->
+        </div>
+        
+        <div class="footer-nav">
+            <button class="btn btn-outline" id="prev-btn" onclick="move(-1)">Previous</button>
+            <div id="progress">Question 1 of 50</div>
+            <button class="btn btn-primary" id="next-btn" onclick="move(1)">Next</button>
+            <button class="btn btn-primary" id="submit-btn" style="display:none" onclick="finish()">Submit Exam</button>
+        </div>
+    </div>
+</div>
+
+<div class="container" id="results-screen">
+    <div class="quiz-card">
+        <h1>Assessment Complete</h1>
+        <div class="score-circle" id="final-score">0</div>
+        <p id="score-text"></p>
+        <button class="btn btn-primary" onclick="location.reload()">Retake Exam</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    { q: "What is the correct HTML5 tag used to add a caption to a figure element?", o: ["caption", "title", "figcaption", "ref"], a: 2 },
+    { q: "Which HTML5 rule is correct regarding the placement of the figcaption element inside a figure?", o: ["Must be first child", "Must be last child", "Can be first or last child", "Can be anywhere"], a: 2 },
+    { q: "Which statement about the span tag is true?", o: ["Block-level element", "No visual effects by default", "No closing tag", "Has width attribute"], a: 1 },
+    { q: "Correct syntax for canvas with 200px width, 100px height, and black border?", o: ["canvas='canvas'", "canvas size='200,100'", "canvas width='200' height='100' style='border:1px solid #000'", "canvas style='width:200px'"], a: 2 },
+    { q: "Which HTML5 feature allows JS to run in background thread?", o: ["Event Loop", "Web Workers", "Shadow DOM", "Service Workers"], a: 1 },
+    { q: "Select invalid doctype statement in HTML.", o: ["<!DOCTYPE html>", "<!doctype html>", "<!DOCTYPE HTML>", "<DOCTYPE html>"], a: 3 },
+    { q: "Output layout for 3 divs with background and padding?", o: ["Same line", "New line for each", "Grid layout", "Overlapping"], a: 1 },
+    { q: "How will span elements with display: inline-block, width 150px be displayed?", o: ["Each on new line", "Side by side with dimensions", "Overlapping", "Ignoring width"], a: 1 },
+    { q: "Default display property of the <a> element?", o: ["inline", "block", "inline-block", "flex"], a: 0 },
+    { q: "Which margins apply to an inline span with top/bottom 30px and left/right 15px?", o: ["All four", "Only left/right", "Only top/bottom", "No margins"], a: 1 },
+    { q: "Standard stacking order for button group states (Low to High)?", o: ["Default < Hover < Active < Focus", "Hover < Default < Active", "Default < Active < Hover", "Focus < Active < Hover"], a: 0 },
+    { q: "Which element appears on top: box1 (z-index: 1) or box2 (z-index: 2)?", o: ["box1", "box2", "Both overlap", "DOM order"], a: 1 },
+    { q: "Why would z-index: 10 have no effect?", o: ["Needs flexbox", "Needs non-static position", "Needs block display", "It's deprecated"], a: 1 },
+    { q: "Value to place element behind all others in same context?", o: ["0", "-1", "1", "auto"], a: 1 },
+    { q: "Why are closures useful?", o: ["Encapsulation", "Private variables", "State maintenance", "All of the above"], a: 3 },
+    { q: "Can closures access variables from global scope?", o: ["Yes", "No", "Only constants", "Only let variables"], a: 0 },
+    { q: "Output of function increment() { return ++count; } if count=0?", o: ["0", "1", "undefined", "error"], a: 1 },
+    { q: "Example of closure?", o: ["outer returns inner using outer var", "function f(){return 1}", "let a=2; function f(){return a}", "None"], a: 0 },
+    { q: "Method stops both bubbling and capturing?", o: ["preventDefault", "None", "stopImmediatePropagation", "return false"], a: 2 },
+    { q: "Property refers to element where listener is attached?", o: ["event.target", "event.currentTarget", "event.type", "event.phase"], a: 1 },
+    { q: "Importance of understanding propagation?", o: ["Styling", "Control event flow", "HTML Semantics", "API optimization"], a: 1 },
+    { q: "How to attach listener for capturing phase?", o: ["addEventListener(t, h)", "addEventListener(t, h, true)", "addEventListener(t, h, false)", "capture()"], a: 1 },
+    { q: "Difference between useLayoutEffect and useEffect?", o: ["None", "Layout is sync after DOM mutations", "Effect runs before painting", "Parallel"], a: 1 },
+    { q: "When does React cleanup function inside useEffect run?", o: ["Before mount", "After every render", "Before unmount or dependency change", "Once"], a: 2 },
+    { q: "Hook to manage state in functional component?", o: ["useState", "useEffect", "useContext", "useReducer"], a: 0 },
+    { q: "What does useMemo do?", o: ["Caches function", "Memoized components", "Memoizes values to avoid re-renders", "Same as useEffect"], a: 2 },
+    { q: "What does useEffect(() => {}, []) indicate?", o: ["Every render", "Only once on mount", "Dependency change", "Never"], a: 1 },
+    { q: "Hook to memoize a function passed as a prop?", o: ["useMemo", "useReducer", "useCallback", "useRef"], a: 2 },
+    { q: "Common use for useRef?", o: ["DOM refs or mutable values", "Trigger re-renders", "Global state", "Computations"], a: 0 },
+    { q: "Complex state alternative to useState?", o: ["useContext", "useState", "useEffect", "useReducer"], a: 3 },
+    { q: "Hook to access context value?", o: ["useReducer", "useMemo", "useContext", "useRef"], a: 2 },
+    { q: "Problem Context API solves?", o: ["Local state", "Prop drilling", "Side effects", "Performance"], a: 1 },
+    { q: "Method to create context?", o: ["React.createContext()", "createContext()", "useContext()", "React.useContext()"], a: 0 },
+    { q: "Component to provide context value?", o: ["Consumer", "Provider", "useContext", "Context"], a: 1 },
+    { q: "Effect of context value change?", o: ["Provider re-renders", "All consumers re-render", "Nothing", "App re-renders"], a: 1 },
+    { q: "Correct prime number logic (n positive integer)?", o: ["Loop i=2 to n, if n%i==0", "Loop i=1 to n", "Loop i=2 to n/2, if n%i==0 break", "None"], a: 2 },
+    { q: "Max of three integers (a, b, c) logic?", o: ["m=0 then compare", "m=a then compare b, then c", "m=a then if m>b m=b", "Math.max only"], a: 1 },
+    { q: "Final values of i and s? i=-7, s=-7, for(i=0; i<=5; i++) s+=i;", o: ["i=5, s=8", "i=6, s=8", "i=6, s=-2", "i=5, s=-2"], a: 1 },
+    { q: "Output of int i=5 + 20%3/7; if(i>5) print Pass else print Fail?", o: ["Pass", "Fail", "PassFail", "Error"], a: 1 },
+    { q: "DBMS Primary Key constraint?", o: ["NULL allowed", "Uniquely identifies record", "Sorting only", "Duplicates allowed"], a: 1 },
+    { q: "Normal form eliminating partial dependency?", o: ["1NF", "2NF", "3NF", "BCNF"], a: 1 },
+    { q: "SQL: Remove all rows without individual logging?", o: ["DELETE", "DROP", "TRUNCATE", "REMOVE"], a: 2 },
+    { q: "REST Resource definition?", o: ["DB Table", "HTTP Method", "Identifiable by URI", "Server instance"], a: 2 },
+    { q: "REST Uniform Interface promote?", o: ["Faster execution", "Consistent interaction", "SSR", "Auth"], a: 1 },
+    { q: "REST constraint for storing responses?", o: ["Client-server", "Caching", "Statelessness", "Code on demand"], a: 1 },
+    // Adding 5 final high-level questions for the total of 50
+    { q: "What is the purpose of the 'alt' attribute in an <img> tag?", o: ["Styling", "Accessibility/fallback", "Image source", "Performance"], a: 1 },
+    { q: "In Git, which command moves changes from the staging area to the repository?", o: ["git push", "git commit", "git add", "git pull"], a: 1 },
+    { q: "Which HTTP status code represents 'Not Found'?", o: ["200", "404", "500", "403"], a: 1 },
+    { q: "What does CSS 'box-sizing: border-box' do?", o: ["Excludes padding from width", "Includes padding/border in width", "Removes border", "Makes boxes round"], a: 1 },
+    { q: "In Node.js, which module is used to handle file paths?", o: ["fs", "path", "http", "url"], a: 1 }
+];
+
+let current = 0;
+let answers = new Array(50).fill(null);
+let time = 1200;
+
+function render() {
+    const q = questions[current];
+    const box = document.getElementById('question-box');
+    box.innerHTML = `
+        <span class="q-meta">Knowledge Area Check</span>
+        <div class="question-text">${current + 1}. ${q.q}</div>
+        <div class="options-grid">
+            ${q.o.map((opt, i) => `
+                <button class="option-btn ${answers[current] === i ? 'selected' : ''}" 
+                        onclick="pick(${i})">${opt}</button>
+            `).join('')}
+        </div>
+    `;
+    
+    document.getElementById('progress').innerText = `Question ${current + 1} of 50`;
+    document.getElementById('prev-btn').disabled = current === 0;
+    document.getElementById('next-btn').style.display = current === 49 ? 'none' : 'block';
+    document.getElementById('submit-btn').style.display = current === 49 ? 'block' : 'none';
+}
+
+function pick(idx) {
+    answers[current] = idx;
+    render();
+}
+
+function move(dir) {
+    current += dir;
+    render();
+}
+
+function startTimer() {
+    const el = document.getElementById('timer');
+    const timer = setInterval(() => {
+        let m = Math.floor(time / 60);
+        let s = time % 60;
+        el.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+        if(time <= 0) { clearInterval(timer); finish(); }
+        time--;
+    }, 1000);
+}
+
+function finish() {
+    let score = 0;
+    answers.forEach((ans, i) => { if(ans === questions[i].a) score++; });
+    document.getElementById('quiz-container').style.display = 'none';
+    document.getElementById('results-screen').style.display = 'block';
+    document.getElementById('final-score').innerText = score;
+    document.getElementById('score-text').innerText = `You correctly answered ${score} out of 50 questions.`;
+}
+
+render();
+startTimer();
+</script>
+</body>
+</html>
